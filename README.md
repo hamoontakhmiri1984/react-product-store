@@ -1,180 +1,76 @@
-# 🛍️ React Product Store - Technical Assessment for React Frontend Developer Position
+# React Product Store
 
-This project was implemented as a technical assessment for a **React Frontend Developer** position.
+A frontend case study for browsing a product catalogue using the public [DummyJSON Products API](https://dummyjson.com/docs/products).
 
-It demonstrates clean architecture, scalable state management, modern React patterns, and production-ready UI practices.
+> **Project scope:** This repository contains the client application. Product data comes from DummyJSON; this is not a custom commerce backend and does not implement order processing or payments.
 
----
+## What it demonstrates
 
-## 🚀 Live Demo
+- Product search with a debounced query.
+- Category and brand filters, sorting, price range, and stock filtering.
+- Paginated product results and a product detail modal.
+- A persistent shopping cart with quantity controls.
+- Responsive desktop and mobile layouts, including a mobile filter drawer.
+- Dark and light themes.
 
-👉 https://react-product-store-zeta.vercel.app/
+## Technical decisions
 
----
+### Server state — TanStack Query
 
-## 📦 GitHub Repository
+Product requests are isolated in `productService.ts`, with query keys centralized in `queryKeys.ts`. The products query uses a 60-second `staleTime` and `keepPreviousData` so cached results can be reused and the previous page remains visible while a new page is loading.
 
-👉 https://github.com/hamoontakhmiri1984/react-product-store
+### URL-backed page state
 
----
+`useProductsPageState` owns the search term, sort order, filters, and pagination. It initializes from URL parameters and keeps the URL synchronized with the current page state. Search is debounced before updating the query state to avoid issuing a request on every keystroke.
 
-## 🛠 Tech Stack
+### Cart state — Zustand
 
-- **React 18 + TypeScript**
-- **Vite**
-- **Tailwind CSS v4**
-- **TanStack Query (React Query v5)**
-- **Zustand (with persist middleware)**
-- **Axios**
-- **MUI (Drawer & Slider)**
+The cart is managed independently from server data. The persist middleware stores only the cart items in localStorage. Total item count and total price are derived through selectors rather than duplicated in persisted state.
 
----
+### Separation of concerns
 
-## ✨ Core Features
+API access, query keys, page state, selectors, UI components, and cart state live in separate modules. This keeps API concerns out of presentational components and makes the main state flows easier to follow.
 
-### 🔍 Search & Filtering
+## Tech stack
 
-- Real-time search with debounce
-- Sorting:
-  - Newest
-  - Price (Low → High / High → Low)
-  - Rating
-  - Discount
-- Multi-category filtering
-- Multi-brand filtering
-- Price range slider
-- In-stock toggle
+- **Frontend:** React 19.2, TypeScript, Vite 7, Tailwind CSS 4
+- **Server state:** TanStack Query 5
+- **Client state:** Zustand 5
+- **HTTP:** Axios
+- **UI components:** Material UI
 
-### 📦 Product Display
+## API
 
-- Fully responsive grid layout
-- Server-side pagination
-- Product detail modal
-- Lazy-loaded images
-- Clean empty states
-
-### 🛒 Shopping Cart
-
-- Persistent cart (localStorage via Zustand)
-- Add / Remove items
-- Quantity controls (+ / −)
-- Derived total price & item count via selectors
-- Drawer-based cart UI
-- Fully responsive
-
-### 🌙 UI / UX
-
-- Dark / Light mode toggle
-- Accessible controls
-- Smooth transitions
-- Mobile filter drawer
-- Clean and modular component structure
-
----
-
-## 🧠 Architecture Highlights
-
-The project is structured with separation of concerns in mind:
-src/
-├── components/
-│ ├── CartDrawer
-│ ├── ProductCard
-│ ├── ProductModal
-│ ├── ProductsToolbar
-│ ├── PriceRangeSlider
-│ └── ...
-│
-├── features/
-│ └── products/
-│ ├── useProducts.ts
-│ ├── useProductsPageState.ts
-│ ├── productService.ts
-│ ├── selectors.ts
-│ ├── queryKeys.ts
-│ └── types.ts
-│
-├── store/
-│ └── useCartStore.ts
-│
-└── App.tsx
-
-### 🔹 Data Layer
-
-- API abstraction in `productService.ts`
-- Centralized query keys
-- React Query for caching and background refetching
-
-### 🔹 UI State
-
-Encapsulated inside a custom hook:
-
-useProductsPageState
-
-Handles:
-
-- Search
-- Filters
-- Sorting
-- Pagination
-- URL synchronization
-
-### 🔹 Cart State
-
-Managed using Zustand + persist.
-
-Only raw `items` are persisted.  
-Derived values (total price / total items) are calculated via selectors.
-
----
-
-## 📡 API
-
-Data is fetched from:
-
-https://dummyjson.com/docs/products
-
-Endpoints used:
+The application consumes the public DummyJSON API:
 
 - `/products`
 - `/products/search`
 - `/products/category/:category`
 
----
+The API is external to this repository. Filtering and page-state behavior should be understood in the context of the available DummyJSON endpoints and the client implementation.
 
-## 📱 Responsive Design
+## Run locally
 
-- Desktop: Inline filter dropdowns
-- Mobile: Bottom Drawer filter panel
-- Adaptive grid system
-- Tailwind utility-based styling
-
----
-
-## ⚡ Performance Considerations
-
-- Query caching with React Query
-- Derived state instead of duplicated state
-- Memoized selectors
-- Lazy image loading
-- Minimal unnecessary re-renders
-
----
-
-## ▶ Run Locally
+Requirements: Node.js and npm.
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-📌 What This Project Demonstrates
+Useful checks:
 
-Strong TypeScript usage
+```bash
+npm run build
+npm run lint
+```
 
-Clean and scalable folder structure
+**Testing status:** The current package scripts provide build and lint checks; a dedicated automated test suite is not yet configured.
 
-Proper state separation (Server vs UI vs Global)
+## Repository
 
-Modern React patterns (hooks, memoization, derived state)
+https://github.com/hamoontakhmiri1984/react-product-store
 
-Production-oriented frontend architecture
+## Demo
+
+The previous README listed https://react-product-store-zeta.vercel.app/. Its current availability has not been verified, so it is not presented here as a confirmed live demo.
